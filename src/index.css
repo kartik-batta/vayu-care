@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  --vc-bg: #f6f8f7;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #eff4f2;
+  --vc-border: #dfe7e4;
+  --vc-ink: #162124;
+  --vc-ink-muted: #54656b;
+  --vc-accent: #1d6b59;
+  --vc-accent-hover: #165647;
+  --vc-accent-soft: #e6f2ef;
+  --vc-radius: 1.25rem;
+  --vc-font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Gurmukhi", Georgia, serif;
+  --vc-font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", system-ui, -apple-system, sans-serif;
+  --vc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-style="calm"] {
+  --vc-bg: #f6f8f7;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #eef3f1;
+  --vc-border: #dfe7e4;
+  --vc-ink: #162124;
+  --vc-ink-muted: #54656b;
+  --vc-accent: #1d6b59;
+  --vc-accent-hover: #165647;
+  --vc-accent-soft: #e6f2ef;
+  --vc-radius: 1.25rem;
+  --vc-font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Gurmukhi", Georgia, serif;
+}
+
+[data-style="data"] {
+  --vc-bg: #f4f6f9;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #edf1f6;
+  --vc-border: #d9e2ec;
+  --vc-ink: #0f172a;
+  --vc-ink-muted: #475569;
+  --vc-accent: #1e40af;
+  --vc-accent-hover: #1e3a8a;
+  --vc-accent-soft: #e8eefb;
+  --vc-radius: 0.75rem;
+  --vc-font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", system-ui, sans-serif;
+}
+
+[data-style="minimal"] {
+  --vc-bg: #fafafa;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #f3f4f6;
+  --vc-border: #e5e7eb;
+  --vc-ink: #18181b;
+  --vc-ink-muted: #52525b;
+  --vc-accent: #18181b;
+  --vc-accent-hover: #27272a;
+  --vc-accent-soft: #f1f1f2;
+  --vc-radius: 0.875rem;
+  --vc-font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", system-ui, sans-serif;
+}
+
+[data-style="playful"] {
+  --vc-bg: #f3f8fb;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #e8f3f8;
+  --vc-border: #d5e6ef;
+  --vc-ink: #102a38;
+  --vc-ink-muted: #466575;
+  --vc-accent: #0f766e;
+  --vc-accent-hover: #115e59;
+  --vc-accent-soft: #e2f5f2;
+  --vc-radius: 1.5rem;
+  --vc-font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Gurmukhi", Georgia, serif;
+}
+
+[data-style="wellness"] {
+  --vc-bg: #f2f5f3;
+  --vc-surface: #ffffff;
+  --vc-surface-subtle: #e7ede9;
+  --vc-border: #d7e1db;
+  --vc-ink: #13221b;
+  --vc-ink-muted: #495d54;
+  --vc-accent: #15533a;
+  --vc-accent-hover: #10422e;
+  --vc-accent-soft: #e3efe9;
+  --vc-radius: 1.25rem;
+  --vc-font-display: "Fraunces", "Noto Sans Devanagari", "Noto Sans Gurmukhi", Georgia, serif;
+}
+
+html,
+body {
+  background-color: var(--vc-bg);
+  color: var(--vc-ink);
+  font-family: var(--vc-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--vc-font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--vc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.vc-surface {
+  background-color: var(--vc-surface);
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-radius);
+}
+
+.vc-surface-subtle {
+  background-color: var(--vc-surface-subtle);
+  border-radius: calc(var(--vc-radius) - 0.375rem);
+}
+
+.vc-btn-primary {
+  background-color: var(--vc-accent);
+  color: #ffffff;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vc-btn-primary:hover {
+  background-color: var(--vc-accent-hover);
+}
+
+.vc-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

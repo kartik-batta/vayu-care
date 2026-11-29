@@ -1,0 +1,6 @@
+{
+  "name": "VayuCare",
+  "description": "An intelligent urban air quality and family wellness companion helping households navigate severe winter smog with personalized low-emission routines, indoor air hacks, AI room analysis, and multilingual voice coaching.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
