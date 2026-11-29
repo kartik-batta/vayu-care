@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Camera, Check, Film, Info, Loader2, Plus, Upload } from "lucide-react";
 import type { AirQualityData, ChecklistItem, FamilyProfile, LanguageCode, RoomAnalysisResult } from "../types";
 import type { TranslationPack } from "../i18n/translations";
+import { MAX_ROOM_MEDIA_BYTES, ROOM_MEDIA_TYPES } from "../lib/media";
 
 interface RoomVisionAnalyzerProps {
   airQuality: AirQualityData | null;
@@ -38,11 +39,11 @@ export function RoomVisionAnalyzer({ airQuality, profile, language, t, onAddTask
     setResult(null);
     setTaskAdded(false);
 
-    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
-      setError("Please choose a photo (JPG, PNG, WebP) or short video (MP4, WebM).");
+    if (!ROOM_MEDIA_TYPES.includes(file.type)) {
+      setError("Please choose a photo (JPG, PNG, WebP) or short video (MP4, WebM, MOV).");
       return;
     }
-    if (file.size > 20 * 1024 * 1024) {
+    if (file.size > MAX_ROOM_MEDIA_BYTES) {
       setError("File is larger than 20 MB. Please choose a shorter clip or a standard photo.");
       return;
     }
@@ -122,7 +123,7 @@ export function RoomVisionAnalyzer({ airQuality, profile, language, t, onAddTask
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/mp4,video/webm,video/quicktime"
+              accept={ROOM_MEDIA_TYPES.join(",")}
               className="hidden"
               onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
             />
@@ -180,6 +181,7 @@ export function RoomVisionAnalyzer({ airQuality, profile, language, t, onAddTask
                   <button
                     key={rm.id}
                     type="button"
+                    aria-pressed={roomType === rm.id}
                     onClick={() => setRoomType(rm.id)}
                     className={`px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap min-h-[40px] ${
                       roomType === rm.id
@@ -229,7 +231,7 @@ export function RoomVisionAnalyzer({ airQuality, profile, language, t, onAddTask
       </section>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
           {error}
         </div>
       )}

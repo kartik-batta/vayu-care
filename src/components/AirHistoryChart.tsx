@@ -95,6 +95,7 @@ export function AirHistoryChart({ airQuality, loading, onRefresh, language, t }:
   if (loading && rawHistory.length === 0) {
     return (
       <div className="vc-surface p-6 sm:p-8 space-y-6">
+        <h1 className="sr-only">{t.overview.historyTitle}</h1>
         <div className="h-7 w-72 rounded-lg bg-[var(--vc-surface-subtle)] animate-pulse" />
         <div className="h-[320px] w-full rounded-xl bg-[var(--vc-surface-subtle)] animate-pulse" />
       </div>
@@ -104,6 +105,7 @@ export function AirHistoryChart({ airQuality, loading, onRefresh, language, t }:
   if (rawHistory.length === 0) {
     return (
       <div className="vc-surface p-8 text-center space-y-4">
+        <h1 className="sr-only">{t.overview.historyTitle}</h1>
         <p className="text-sm text-[var(--vc-ink-muted)]">{t.overview.historyEmpty}</p>
         <button
           type="button"
@@ -187,9 +189,9 @@ export function AirHistoryChart({ airQuality, loading, onRefresh, language, t }:
             <p className="text-xs text-[var(--vc-ink-muted)]">
               {t.overview.historyLabel} · {airQuality?.location.name || "Your City"} · {airQuality?.source}
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-medium text-[var(--vc-ink)]">
+            <h1 className="font-display text-xl sm:text-2xl font-medium text-[var(--vc-ink)]">
               {t.overview.historyTitle}
-            </h2>
+            </h1>
             <p className="text-sm text-[var(--vc-ink-muted)] max-w-2xl">{t.overview.historySubtitle}</p>
           </div>
 
@@ -276,10 +278,10 @@ export function AirHistoryChart({ airQuality, loading, onRefresh, language, t }:
 
       {/* Compact Daily Breakdown Table (Tabular Numerals, No Dot Scatter) */}
       <section className="vc-surface p-6 sm:p-8 space-y-4">
-        <h3 className="font-display text-lg sm:text-xl font-medium text-[var(--vc-ink)]">
+        <h2 id="air-history-table-title" className="font-display text-lg sm:text-xl font-medium text-[var(--vc-ink)]">
           {t.overview.dailyBreakdownTitle}
-        </h3>
-        <div className="overflow-x-auto">
+        </h2>
+        <div className="overflow-x-auto" role="region" aria-labelledby="air-history-table-title" tabIndex={0}>
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-[var(--vc-border)] text-xs text-[var(--vc-ink-muted)] text-left">

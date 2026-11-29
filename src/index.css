@@ -147,3 +147,31 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+:focus-visible {
+  outline: 2px solid var(--vc-accent);
+  outline-offset: 3px;
+}
+
+.vc-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: 100%;
+  max-height: none;
+  height: 100%;
+  overflow: hidden;
+  flex-direction: column;
+  color: var(--vc-ink);
+  background: var(--vc-surface);
+  border-inline-start: 1px solid var(--vc-border);
+}
+
+.vc-drawer[open] {
+  display: flex;
+}
+
+.vc-drawer::backdrop {
+  background: rgb(2 6 23 / 45%);
+  backdrop-filter: blur(4px);
+}
