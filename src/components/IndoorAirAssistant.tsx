@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Check, Plus, ShieldCheck, SlidersHorizontal, Wind } from "lucide-react";
 import type { AirQualityData, ChecklistItem, FamilyProfile, LanguageCode } from "../types";
 import type { TranslationPack } from "../i18n/translations";
-import { calculateRecommendedCadr, getWindowRecommendation } from "../lib/aqi";
-
-const BEDROOM_IMAGE = "/src/assets/images/indoor_bedroom_purifier_1795286216423.jpg";
-const KITCHEN_IMAGE = "/src/assets/images/clean_kitchen_ventilation_1795286215673.jpg";
+import { calculateRecommendedCadr, formatForecastDateTime, getWindowRecommendation } from "../lib/aqi";
+import BEDROOM_IMAGE from "../assets/images/indoor_bedroom_purifier_1795286216423.webp";
+import KITCHEN_IMAGE from "../assets/images/clean_kitchen_ventilation_1795286215673.webp";
 
 interface IndoorAirAssistantProps {
   airQuality: AirQualityData | null;
@@ -73,24 +72,28 @@ export function IndoorAirAssistant({ airQuality, profile, language, t, onAddTask
                 ? t.indoor.openWindows
                 : windowAdvice.status === "brief"
                   ? t.indoor.briefVentilation
-                  : t.indoor.keepClosed}
+                  : windowAdvice.status === "closed"
+                    ? t.indoor.keepClosed
+                    : t.indoor.ventilationUnknown}
             </h2>
             <p className="text-sm leading-relaxed text-[var(--vc-ink-muted)]">
-              {windowAdvice.status === "open"
-                ? "Outdoor air is currently clean enough for 15–20 minutes of cross-ventilation to flush indoor CO₂ and kitchen odors."
-                : windowAdvice.status === "brief"
-                  ? "Keep windows closed most of the day. If rooms feel stuffy or after cooking, crack opposite windows for just 10 minutes while running your exhaust fan."
-                  : `Outdoor fine particulate levels are elevated right now. Keep exterior windows and balcony doors closed, seal gaps with simple foam tape or rolled towels, and wait for the cleaner afternoon forecast window.`}
+              {t.indoor.ventilationGuidance}
             </p>
           </div>
           <div className="md:col-span-4 md:border-l md:border-[var(--vc-border)] md:pl-5 space-y-1">
-            <p className="text-xs text-[var(--vc-ink-muted)]">Next best ventilation window</p>
-            <p className="text-lg font-semibold font-mono-tabular text-[var(--vc-ink)]">
-              {windowAdvice.nextBestWindow}
-            </p>
-            <p className="text-xs text-[var(--vc-ink-muted)]">
-              Forecast AQI <span className="font-mono-tabular text-[var(--vc-ink)]">{windowAdvice.nextBestAqi}</span>
-            </p>
+            {windowAdvice.ventilationHour ? (
+              <>
+                <p className="text-xs text-[var(--vc-ink-muted)]">{t.overview.safestWindow}</p>
+                <p className="text-lg font-semibold font-mono-tabular text-[var(--vc-ink)]">
+                  {formatForecastDateTime(windowAdvice.ventilationHour.time, language)}
+                </p>
+                <p className="text-xs text-[var(--vc-ink-muted)]">
+                  {t.utility.forecastLabel} · AQI {windowAdvice.ventilationHour.aqi}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-[var(--vc-ink-muted)]">{t.overview.noLowerExposureHour}</p>
+            )}
           </div>
         </div>
       </section>
@@ -143,6 +146,7 @@ export function IndoorAirAssistant({ airQuality, profile, language, t, onAddTask
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={budgetView === opt.id}
                 onClick={() => setBudgetView(opt.id)}
                 className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap min-h-[38px] ${
                   budgetView === opt.id
@@ -202,6 +206,10 @@ export function IndoorAirAssistant({ airQuality, profile, language, t, onAddTask
             {!bedroomImgErr ? (
               <img
                 src={BEDROOM_IMAGE}
+                width={1200}
+                height={896}
+                loading="lazy"
+                decoding="async"
                 alt="Minimalist HEPA air purifier placed thoughtfully in a calm modern bedroom with clear airflow space"
                 referrerPolicy="no-referrer"
                 onError={() => setBedroomImgErr(true)}
@@ -248,6 +256,10 @@ export function IndoorAirAssistant({ airQuality, profile, language, t, onAddTask
             {!kitchenImgErr ? (
               <img
                 src={KITCHEN_IMAGE}
+                width={1200}
+                height={896}
+                loading="lazy"
+                decoding="async"
                 alt="Clean modern family kitchen with range hood exhaust vent turned on over a covered simmering pot"
                 referrerPolicy="no-referrer"
                 onError={() => setKitchenImgErr(true)}

@@ -24,6 +24,7 @@ export interface TranslationPack {
     askVoice: string;
   };
   utility: {
+    loading: string;
     searchCity: string;
     useMyLocation: string;
     personalize: string;
@@ -35,6 +36,7 @@ export interface TranslationPack {
   overview: {
     heroQuestion: string;
     safestWindow: string;
+    noLowerExposureHour: string;
     peakSmog: string;
     windDispersion: string;
     inversionHigh: string;
@@ -93,6 +95,8 @@ export interface TranslationPack {
     title: string;
     subtitle: string;
     windowAdvisorTitle: string;
+    ventilationGuidance: string;
+    ventilationUnknown: string;
     openWindows: string;
     keepClosed: string;
     briefVentilation: string;
@@ -181,24 +185,26 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       askVoice: "Ask Voice",
     },
     utility: {
+      loading: "Loading…",
       searchCity: "Search city or neighborhood...",
       useMyLocation: "Use my location",
       personalize: "Family & Style",
-      updatedAt: "Measured",
-      liveDataLabel: "Real-time measurement",
+      updatedAt: "Estimate time",
+      liveDataLabel: "Modeled estimate · U.S. AQI",
       forecastLabel: "24h forecast",
       aiGuidanceLabel: "AI-tailored guidance",
     },
     overview: {
       heroQuestion: "How can we breathe cleaner air today?",
-      safestWindow: "Safest outdoor window",
+      safestWindow: "Lower-pollution forecast hour",
+      noLowerExposureHour: "No suitable forecast hour",
       peakSmog: "Peak smog expected",
       windDispersion: "Wind dispersion",
       inversionHigh: "Calm winter air — smog traps near ground",
       inversionModerate: "Light breeze — slow dispersion",
       inversionLow: "Active wind — helping clear haze",
       trendTitle: "24-hour air quality forecast",
-      trendSubtitle: "Plan school drop-offs, errands, and brief ventilation around the lowest AQI window.",
+      trendSubtitle: "Compare the modeled U.S. AQI by hour and check local advisories before going outdoors.",
       todayRoutineTitle: "Today's calm family rhythm",
       morning: "Morning",
       afternoon: "Afternoon",
@@ -211,12 +217,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       openIndoor: "Indoor air hacks",
       openScan: "Scan a room",
       publicHealthNote:
-        "Live readings come from regional atmospheric monitoring; forecasts and AI suggestions are supportive guidance, not medical diagnoses. Follow local public-health advisories during severe smog.",
+        "Air quality estimates use the U.S. AQI scale and modeled outdoor data from Open-Meteo. Follow local public-health advisories during severe smog.",
       alertHighTitle: "Elevated smog right now — keep things calm and indoor-focused",
       alertImprovingTitle: "Cleaner air window approaching in the next few hours",
       tabToday: "Today",
       tabHistory: "History",
-      historyLabel: "Past 7 days observed",
+      historyLabel: "Past 7 days estimated",
       historyTitle: "7-day AQI & seasonal smog trend",
       historySubtitle:
         "Track how daily average and peak pollution move across the week to spot winter smog cycles and plan cleaner outdoor days.",
@@ -259,6 +265,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       title: "Indoor air quality assistant",
       subtitle: "Practical, evidence-backed room care for every home and budget — clearly separating proven measures from optional lifestyle tips.",
       windowAdvisorTitle: "Smart window & ventilation advisor",
+      ventilationGuidance: "Check local conditions before opening windows. Use kitchen exhaust while cooking and follow local advice when outdoor pollution is high.",
+      ventilationUnknown: "Outdoor air quality unavailable",
       openWindows: "Good window to ventilate",
       keepClosed: "Keep windows closed for now",
       briefVentilation: "Brief 10-minute cross-ventilation only",
@@ -293,7 +301,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     },
     coach: {
       title: "AI family air-quality coach",
-      subtitle: "Ask anything in plain language. Responses adapt to today's live AQI, your family members, home setup, and budget.",
+      subtitle: "Ask anything in plain language. Responses adapt to today's outdoor AQI estimate, your family members, home setup, and budget.",
       inputPlaceholder: "Ask your family air-quality coach...",
       sendBtn: "Ask",
       thinking: "Thinking through today's conditions...",
@@ -374,24 +382,26 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       askVoice: "आवाज़ से पूछें",
     },
     utility: {
+      loading: "लोड हो रहा है…",
       searchCity: "शहर या इलाका खोजें...",
       useMyLocation: "मेरा स्थान",
       personalize: "परिवार और शैली",
-      updatedAt: "मापा गया",
-      liveDataLabel: "लाइव डेटा",
+      updatedAt: "अनुमान का समय",
+      liveDataLabel: "मॉडल का अनुमान · अमेरिकी AQI",
       forecastLabel: "24 घंटे का पूर्वानुमान",
       aiGuidanceLabel: "एआई सुझाव",
     },
     overview: {
       heroQuestion: "आज परिवार के लिए साफ हवा कैसे सुनिश्चित करें?",
-      safestWindow: "बाहर जाने का सबसे सुरक्षित समय",
+      safestWindow: "कम प्रदूषण का अनुमानित समय",
+      noLowerExposureHour: "कोई उपयुक्त समय उपलब्ध नहीं",
       peakSmog: "अधिकतम स्मॉग का समय",
       windDispersion: "हवा का बहाव",
       inversionHigh: "शांत ठंडी हवा — धुंध जमीन के पास रुक रही है",
       inversionModerate: "हल्की हवा — धीरे-धीरे छंटाव",
       inversionLow: "तेज हवा — प्रदूषण कम करने में मददगार",
       trendTitle: "24 घंटे का वायु गुणवत्ता पूर्वानुमान",
-      trendSubtitle: "स्कूल छोड़ने, बाजार जाने और खिड़की खोलने का समय सबसे कम AQI के अनुसार चुनें।",
+      trendSubtitle: "हर घंटे के अनुमानित अमेरिकी AQI की तुलना करें और बाहर जाने से पहले स्थानीय सलाह देखें।",
       todayRoutineTitle: "आज की शांत पारिवारिक दिनचर्या",
       morning: "सुबह",
       afternoon: "दोपहर",
@@ -404,12 +414,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       openIndoor: "घर की हवा सुधारें",
       openScan: "कमरे की फोटो जांचें",
       publicHealthNote:
-        "लाइव आंकड़े क्षेत्रीय वायु निगरानी स्रोतों से आते हैं; पूर्वानुमान और एआई सुझाव सहायक मार्गदर्शन हैं, चिकित्सा निदान नहीं। गंभीर स्मॉग में स्थानीय स्वास्थ्य सलाह का पालन करें।",
+        "बाहरी हवा के अनुमान Open-Meteo मॉडल और अमेरिकी AQI पैमाने पर आधारित हैं। गंभीर स्मॉग में स्थानीय स्वास्थ्य सलाह का पालन करें।",
       alertHighTitle: "अभी स्मॉग अधिक है — घर के अंदर आरामदायक दिनचर्या रखें",
       alertImprovingTitle: "अगले कुछ घंटों में हवा थोड़ी साफ होने की उम्मीद है",
       tabToday: "आज",
       tabHistory: "इतिहास (7 दिन)",
-      historyLabel: "पिछले 7 दिनों का मापा गया डेटा",
+      historyLabel: "पिछले 7 दिनों के अनुमान",
       historyTitle: "7-दिन का AQI और मौसमी स्मॉग रुझान",
       historySubtitle:
         "सप्ताह भर के औसत और अधिकतम प्रदूषण को देखें ताकि सर्दियों के स्मॉग पैटर्न समझकर बाहर जाने के बेहतर दिन चुन सकें।",
@@ -452,6 +462,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       title: "इनडोर एयर क्वालिटी सहायक",
       subtitle: "हर घर और बजट के लिए वैज्ञानिक रूप से सिद्ध और व्यावहारिक उपाय।",
       windowAdvisorTitle: "स्मार्ट खिड़की और वेंटिलेशन सलाहकार",
+      ventilationGuidance: "खिड़कियां खोलने से पहले स्थानीय स्थिति देखें। खाना बनाते समय एग्ज़ॉस्ट चलाएं और अधिक बाहरी प्रदूषण में स्थानीय सलाह मानें।",
+      ventilationUnknown: "बाहरी वायु गुणवत्ता उपलब्ध नहीं",
       openWindows: "खिड़की खोलने का अच्छा समय",
       keepClosed: "अभी खिड़कियां बंद रखें",
       briefVentilation: "केवल 10 मिनट के लिए हल्का वेंटिलेशन",
@@ -567,24 +579,26 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       askVoice: "ਬੋਲ ਕੇ ਪੁੱਛੋ",
     },
     utility: {
+      loading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
       searchCity: "ਸ਼ਹਿਰ ਜਾਂ ਇਲਾਕਾ ਲੱਭੋ...",
       useMyLocation: "ਮੇਰਾ ਟਿਕਾਣਾ",
       personalize: "ਪਰਿਵਾਰ ਅਤੇ ਸ਼ੈਲੀ",
-      updatedAt: "ਮਾਪਿਆ ਗਿਆ",
-      liveDataLabel: "ਲਾਈਵ ਡਾਟਾ",
+      updatedAt: "ਅਨੁਮਾਨ ਦਾ ਸਮਾਂ",
+      liveDataLabel: "ਮਾਡਲ ਦਾ ਅਨੁਮਾਨ · ਅਮਰੀਕੀ AQI",
       forecastLabel: "24 ਘੰਟੇ ਦਾ ਅਨੁਮਾਨ",
       aiGuidanceLabel: "ਏਆਈ ਸਲਾਹ",
     },
     overview: {
       heroQuestion: "ਅੱਜ ਪਰਿਵਾਰ ਲਈ ਸਾਫ਼ ਹਵਾ ਕਿਵੇਂ ਬਣਾਈ ਰੱਖੀਏ?",
-      safestWindow: "ਬਾਹਰ ਜਾਣ ਦਾ ਸਭ ਤੋਂ ਸੁਰੱਖਿਅਤ ਸਮਾਂ",
+      safestWindow: "ਘੱਟ ਪ੍ਰਦੂਸ਼ਣ ਦਾ ਅਨੁਮਾਨਿਤ ਸਮਾਂ",
+      noLowerExposureHour: "ਕੋਈ ਢੁਕਵਾਂ ਸਮਾਂ ਉਪਲਬਧ ਨਹੀਂ",
       peakSmog: "ਵੱਧ ਧੁੰਦ/ਸਮੌਗ ਦਾ ਸਮਾਂ",
       windDispersion: "ਹਵਾ ਦੀ ਗਤੀ",
       inversionHigh: "ਸ਼ਾਂਤ ਠੰਢੀ ਹਵਾ — ਧੁੰਦ ਹੇਠਾਂ ਜੰਮ ਰਹੀ ਹੈ",
       inversionModerate: "ਹਲਕੀ ਹਵਾ — ਹੌਲੀ-ਹੌਲੀ ਸਾਫ਼ ਹੋ ਰਹੀ ਹੈ",
       inversionLow: "ਚੰਗੀ ਹਵਾ — ਪ੍ਰਦੂਸ਼ਣ ਘਟਾਉਣ ਵਿੱਚ ਮਦਦਗਾਰ",
       trendTitle: "24 ਘੰਟੇ ਦੀ ਹਵਾ ਗੁਣਵੱਤਾ ਦਾ ਅਨੁਮਾਨ",
-      trendSubtitle: "ਸਕੂਲ ਛੱਡਣ, ਬਾਜ਼ਾਰ ਜਾਣ ਅਤੇ ਖਿੜਕੀ ਖੋਲ੍ਹਣ ਦਾ ਸਮਾਂ ਘੱਟ AQI ਮੁਤਾਬਕ ਚੁਣੋ।",
+      trendSubtitle: "ਹਰ ਘੰਟੇ ਦੇ ਅਨੁਮਾਨਿਤ ਅਮਰੀਕੀ AQI ਦੀ ਤੁਲਨਾ ਕਰੋ ਅਤੇ ਬਾਹਰ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਸਥਾਨਕ ਹਦਾਇਤਾਂ ਵੇਖੋ।",
       todayRoutineTitle: "ਅੱਜ ਦੀ ਸ਼ਾਂਤ ਪਰਿਵਾਰਕ ਰੁਟੀਨ",
       morning: "ਸਵੇਰ",
       afternoon: "ਦੁਪਹਿਰ",
@@ -597,12 +611,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       openIndoor: "ਘਰ ਦੀ ਹਵਾ ਸੁਧਾਰੋ",
       openScan: "ਕਮਰੇ ਦੀ ਫੋਟੋ ਜਾਂਚੋ",
       publicHealthNote:
-        "ਲਾਈਵ ਅੰਕੜੇ ਖੇਤਰੀ ਵਾਤਾਵਰਣ ਸਰੋਤਾਂ ਤੋਂ ਹਨ; ਅਨੁਮਾਨ ਅਤੇ ਏਆਈ ਸੁਝਾਅ ਸਹਾਇਕ ਜਾਣਕਾਰੀ ਹਨ, ਡਾਕਟਰੀ ਸਲਾਹ ਨਹੀਂ। ਗੰਭੀਰ ਸਮੌਗ ਵੇਲੇ ਸਥਾਨਕ ਸਿਹਤ ਹਦਾਇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ।",
+        "ਬਾਹਰੀ ਹਵਾ ਦੇ ਅਨੁਮਾਨ Open-Meteo ਮਾਡਲ ਅਤੇ ਅਮਰੀਕੀ AQI ਪੈਮਾਨੇ ਉੱਤੇ ਆਧਾਰਿਤ ਹਨ। ਗੰਭੀਰ ਸਮੌਗ ਵੇਲੇ ਸਥਾਨਕ ਸਿਹਤ ਹਦਾਇਤਾਂ ਦੀ ਪਾਲਣਾ ਕਰੋ।",
       alertHighTitle: "ਇਸ ਵੇਲੇ ਸਮੌਗ ਵੱਧ ਹੈ — ਘਰ ਦੇ ਅੰਦਰ ਆਰਾਮਦਾਇਕ ਰੁਟੀਨ ਰੱਖੋ",
       alertImprovingTitle: "ਅਗਲੇ ਕੁਝ ਘੰਟਿਆਂ ਵਿੱਚ ਹਵਾ ਥੋੜ੍ਹੀ ਸਾਫ਼ ਹੋਣ ਦੀ ਉਮੀਦ ਹੈ",
       tabToday: "ਅੱਜ",
       tabHistory: "ਇਤਿਹਾਸ (7 ਦਿਨ)",
-      historyLabel: "ਪਿਛਲੇ 7 ਦਿਨਾਂ ਦਾ ਮਾਪਿਆ ਡਾਟਾ",
+      historyLabel: "ਪਿਛਲੇ 7 ਦਿਨਾਂ ਦੇ ਅਨੁਮਾਨ",
       historyTitle: "7-ਦਿਨ ਦਾ AQI ਅਤੇ ਮੌਸਮੀ ਸਮੌਗ ਰੁਝਾਨ",
       historySubtitle:
         "ਹਫ਼ਤੇ ਭਰ ਦੇ ਔਸਤ ਅਤੇ ਵੱਧ ਤੋਂ ਵੱਧ ਪ੍ਰਦੂਸ਼ਣ ਨੂੰ ਵੇਖੋ ਤਾਂ ਜੋ ਸਰਦੀਆਂ ਦੇ ਸਮੌਗ ਪੈਟਰਨ ਸਮਝ ਕੇ ਬਿਹਤਰ ਦਿਨ ਚੁਣ ਸਕੋ।",
@@ -645,6 +659,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       title: "ਘਰ ਦੀ ਹਵਾ ਸਹਾਇਕ",
       subtitle: "ਹਰ ਘਰ ਅਤੇ ਬਜਟ ਲਈ ਵਿਗਿਆਨਕ ਤੌਰ ਤੇ ਸਾਬਤ ਅਤੇ ਆਸਾਨ ਤਰੀਕੇ।",
       windowAdvisorTitle: "ਸਮਾਰਟ ਖਿੜਕੀ ਅਤੇ ਵੈਂਟੀਲੇਸ਼ਨ ਸਲਾਹਕਾਰ",
+      ventilationGuidance: "ਖਿੜਕੀਆਂ ਖੋਲ੍ਹਣ ਤੋਂ ਪਹਿਲਾਂ ਸਥਾਨਕ ਹਾਲਾਤ ਵੇਖੋ। ਖਾਣਾ ਬਣਾਉਂਦੇ ਵੇਲੇ ਐਗਜ਼ੌਸਟ ਚਲਾਓ ਅਤੇ ਬਾਹਰੀ ਪ੍ਰਦੂਸ਼ਣ ਵੱਧ ਹੋਣ ਤੇ ਸਥਾਨਕ ਸਲਾਹ ਮੰਨੋ।",
+      ventilationUnknown: "ਬਾਹਰੀ ਹਵਾ ਦੀ ਗੁਣਵੱਤਾ ਉਪਲਬਧ ਨਹੀਂ",
       openWindows: "ਖਿੜਕੀ ਖੋਲ੍ਹਣ ਦਾ ਵਧੀਆ ਸਮਾਂ",
       keepClosed: "ਫਿਲਹਾਲ ਖਿੜਕੀਆਂ ਬੰਦ ਰੱਖੋ",
       briefVentilation: "ਸਿਰਫ਼ 10 ਮਿੰਟ ਲਈ ਹਲਕੀ ਹਵਾਦਾਰੀ",

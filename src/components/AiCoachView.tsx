@@ -152,7 +152,7 @@ export function AiCoachView({
             </p>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div role="log" aria-label={t.coach.title} className="space-y-6">
             {messages.map((msg) => (
               <div key={msg.id} className={msg.role === "user" ? "flex justify-end" : "space-y-3"}>
                 {msg.role === "user" ? (
@@ -271,7 +271,7 @@ export function AiCoachView({
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         )}
@@ -288,6 +288,7 @@ export function AiCoachView({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            aria-label={t.coach.inputPlaceholder}
             placeholder={t.coach.inputPlaceholder}
             className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-[var(--vc-border)] bg-[var(--vc-bg)] text-sm text-[var(--vc-ink)] placeholder:text-[var(--vc-ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--vc-accent)]/30"
           />

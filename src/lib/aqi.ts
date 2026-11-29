@@ -135,6 +135,17 @@ export function formatHourLabel(isoTime: string): string {
   return `${h12}:00 ${suffix}`;
 }
 
+export function formatForecastDateTime(isoTime: string, language: LanguageCode): string {
+  const date = new Date(`${isoTime.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime())) return formatHourLabel(isoTime);
+  const day = new Intl.DateTimeFormat(language, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(date);
+  return `${day} · ${formatHourLabel(isoTime)}`;
+}
+
 export function formatTimeRange(isoTime: string, hoursSpan = 2): string {
   if (!isoTime) return "--";
   const match = isoTime.match(/T(\d{2})/);
@@ -159,21 +170,17 @@ export function calculateRecommendedCadr(roomSizeSqFt: number, severeSmog = true
   return { cadrM3h, cadrCfm, ach };
 }
 
-export function getWindowRecommendation(data: AirQualityData | null): {
-  status: "open" | "brief" | "closed";
-  nextBestWindow: string;
-  nextBestAqi: number;
-} {
-  if (!data) {
-    return { status: "closed", nextBestWindow: "2 PM – 4 PM", nextBestAqi: 120 };
-  }
-  const aqi = data.current.aqi;
-  const status = aqi <= 75 ? "open" : aqi <= 125 ? "brief" : "closed";
-  return {
-    status,
-    nextBestWindow: formatTimeRange(data.forecast.bestWindowHour, 2),
-    nextBestAqi: data.forecast.bestWindowAqi,
-  };
+export function getLowerExposureHour(data: Pick<AirQualityData, "forecast"> | null) {
+  return data?.forecast.hourly.find(
+    (hour) => hour.time === data.forecast.bestWindowHour && hour.aqi <= 100
+  );
+}
+
+export function getWindowRecommendation(data: AirQualityData | null) {
+  const aqi = data?.current.aqi;
+  const status = aqi === undefined ? "unknown" : aqi <= 50 ? "open" : aqi <= 100 ? "brief" : "closed";
+  const ventilationHour = getLowerExposureHour(data);
+  return { status, ventilationHour: ventilationHour && ventilationHour.aqi <= 50 ? ventilationHour : undefined };
 }
 
 export function getRoutineSnapshot(
@@ -181,49 +188,41 @@ export function getRoutineSnapshot(
   profile: FamilyProfile,
   language: LanguageCode
 ): { morning: string; afternoon: string; evening: string } {
-  const aqi = data?.current.aqi ?? 140;
-  const bestWindow = data ? formatTimeRange(data.forecast.bestWindowHour, 2) : "1 PM – 3 PM";
-  const hasKids = profile.children > 0;
-  const hasSeniors = profile.seniors > 0;
-
-  if (language === "hi") {
-    return {
-      morning:
-        aqi > 150
-          ? `सुबह की धुंध सबसे घनी है (AQI ${aqi})। खिड़कियां बंद रखें, ${hasKids ? `स्कूल (${profile.schoolDropoffTime}) के लिए N95 मास्क साथ रखें` : "सुबह की सैर घर के अंदर स्ट्रेचिंग से बदलें"}।`
-          : `हवा अपेक्षाकृत संतुलित है। ${hasKids ? "स्कूल के लिए शांत गलियों वाला रास्ता चुनें" : "छोटी सुबह की सैर शांत पार्क में कर सकते हैं"}।`,
-      afternoon: `सबसे बेहतर समय ${bestWindow} के आसपास दिख रहा है। यदि AQI 120 से नीचे आए तो 10 मिनट क्रॉस-वेंटिलेशन करें और बाहर के काम इसी समय निपटाएं।`,
-      evening:
-        aqi > 130
-          ? `शाम ढलते ही ठंडी हवा में स्मॉग बढ़ता है। सूर्यास्त से पहले खिड़कियां बंद करें, खाना बनाते समय चिमनी चलाएं${hasSeniors ? " और बुजुर्गों के कमरे में साफ हवा सुनिश्चित करें" : ""}।`
-          : `शाम को रसोई में एग्जॉस्ट चलाएं और सोने से पहले बेडरूम में हल्की साफ हवा बनाए रखें।`,
-    };
-  }
-
-  if (language === "pa") {
-    return {
-      morning:
-        aqi > 150
-          ? `ਸਵੇਰ ਦਾ ਸਮੌਗ ਸਭ ਤੋਂ ਵੱਧ ਹੈ (AQI ${aqi})। ਖਿੜਕੀਆਂ ਬੰਦ ਰੱਖੋ, ${hasKids ? `ਸਕੂਲ (${profile.schoolDropoffTime}) ਲਈ N95 ਮਾਸਕ ਤਿਆਰ ਰੱਖੋ` : "ਸਵੇਰ ਦੀ ਸੈਰ ਘਰ ਅੰਦਰ ਹਲਕੀ ਕਸਰਤ ਨਾਲ ਬਦਲੋ"}।`
-          : `ਸਵੇਰ ਦੀ ਹਵਾ ਠੀਕ ਹੈ। ${hasKids ? "ਸਕੂਲ ਲਈ ਘੱਟ ਟ੍ਰੈਫਿਕ ਵਾਲਾ ਰਸਤਾ ਚੁਣੋ" : "ਸ਼ਾਂਤ ਪਾਰਕ ਵਿੱਚ ਛੋਟੀ ਸੈਰ ਕਰ ਸਕਦੇ ਹੋ"}।`,
-      afternoon: `ਸਭ ਤੋਂ ਸਾਫ਼ ਸਮਾਂ ${bestWindow} ਦੇ ਨੇੜੇ ਹੈ। ਜ਼ਰੂਰੀ ਬਾਹਰ ਦੇ ਕੰਮ ਇਸੇ ਵੇਲੇ ਕਰੋ ਅਤੇ ਹਵਾ ਠੀਕ ਹੋਣ ਤੇ 10 ਮਿੰਟ ਖਿੜਕੀਆਂ ਖੋਲ੍ਹੋ।`,
-      evening:
-        aqi > 130
-          ? `ਸ਼ਾਮ ਵੇਲੇ ਠੰਢ ਨਾਲ ਸਮੌਗ ਵੱਧਦਾ ਹੈ। ਸੂਰਜ ਡੁੱਬਣ ਤੋਂ ਪਹਿਲਾਂ ਖਿੜਕੀਆਂ ਬੰਦ ਕਰੋ, ਤੜਕੇ ਵੇਲੇ ਚਿਮਨੀ ਚਲਾਓ${hasSeniors ? " ਅਤੇ ਬਜ਼ੁਰਗਾਂ ਦੇ ਕਮਰੇ ਦੀ ਹਵਾ ਸਾਫ਼ ਰੱਖੋ" : ""}।`
-          : `ਸ਼ਾਮ ਨੂੰ ਰਸੋਈ ਦਾ ਐਗਜ਼ੌਸਟ ਚਲਾਓ ਅਤੇ ਸੌਣ ਤੋਂ ਪਹਿਲਾਂ ਬੈੱਡਰੂਮ ਦੀ ਹਵਾ ਆਰਾਮਦਾਇਕ ਰੱਖੋ।`,
-    };
-  }
+  const forecast = getLowerExposureHour(data);
+  const time = forecast && formatForecastDateTime(forecast.time, language);
+  const sensitiveHousehold = profile.children > 0 || profile.seniors > 0 || Boolean(profile.sensitivities.trim());
+  const aqi = data?.current.aqi;
+  const unavailable = {
+    en: "Check local air quality advisories before planning time outdoors.",
+    hi: "बाहर जाने की योजना बनाने से पहले स्थानीय वायु गुणवत्ता सलाह देखें।",
+    pa: "ਬਾਹਰ ਜਾਣ ਦੀ ਯੋਜਨਾ ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਸਥਾਨਕ ਹਵਾ ਗੁਣਵੱਤਾ ਹਦਾਇਤਾਂ ਵੇਖੋ।",
+  };
+  const outdoorPlan = {
+    en: "Consider moving exercise indoors and keeping essential trips brief.",
+    hi: "व्यायाम घर के अंदर करें और बाहर के ज़रूरी काम कम समय में निपटाएं।",
+    pa: "ਕਸਰਤ ਘਰ ਅੰਦਰ ਕਰਨ ਅਤੇ ਜ਼ਰੂਰੀ ਬਾਹਰੀ ਕੰਮ ਛੇਤੀ ਨਿਪਟਾਉਣ ਬਾਰੇ ਸੋਚੋ।",
+  };
+  const commute = {
+    en: "For essential trips, choose quieter streets away from heavy traffic.",
+    hi: "ज़रूरी कामों के लिए भारी ट्रैफ़िक से दूर शांत रास्ते चुनें।",
+    pa: "ਜ਼ਰੂਰੀ ਸਫ਼ਰਾਂ ਲਈ ਭਾਰੀ ਟ੍ਰੈਫਿਕ ਤੋਂ ਦੂਰ ਸ਼ਾਂਤ ਰਸਤੇ ਚੁਣੋ।",
+  };
+  const forecastNote = {
+    en: `Around ${time}, the forecast shows lower pollution (U.S. AQI ${forecast?.aqi}). Check conditions again before heading out.`,
+    hi: `${time} के आसपास कम प्रदूषण का अनुमान है (अमेरिकी AQI ${forecast?.aqi})। बाहर निकलने से पहले स्थिति फिर देखें।`,
+    pa: `${time} ਦੇ ਨੇੜੇ ਘੱਟ ਪ੍ਰਦੂਸ਼ਣ ਦਾ ਅਨੁਮਾਨ ਹੈ (ਅਮਰੀਕੀ AQI ${forecast?.aqi})। ਬਾਹਰ ਜਾਣ ਤੋਂ ਪਹਿਲਾਂ ਹਾਲਾਤ ਮੁੜ ਵੇਖੋ।`,
+  };
+  const evening = {
+    en: "Use the kitchen exhaust while cooking and check local conditions before opening windows.",
+    hi: "खाना बनाते समय एग्ज़ॉस्ट चलाएं और खिड़की खोलने से पहले स्थानीय स्थिति देखें।",
+    pa: "ਖਾਣਾ ਬਣਾਉਂਦੇ ਵੇਲੇ ਐਗਜ਼ੌਸਟ ਚਲਾਓ ਅਤੇ ਖਿੜਕੀਆਂ ਖੋਲ੍ਹਣ ਤੋਂ ਪਹਿਲਾਂ ਸਥਾਨਕ ਹਾਲਾਤ ਵੇਖੋ।",
+  };
+  const householdLimit = sensitiveHousehold ? 50 : 100;
 
   return {
-    morning:
-      aqi > 150
-        ? `Morning inversion traps smog near street level (AQI ${aqi}). Keep windows sealed, swap outdoor cardio indoors, and ${hasKids ? `pack fitted masks for the ${profile.schoolDropoffTime} school run` : "keep your morning commute brief"}.`
-        : `Morning air is manageable. ${hasKids ? `Take quieter tree-lined lanes for the ${profile.schoolDropoffTime} school drop-off` : "Enjoy a calm neighborhood walk away from busy intersections"}.`,
-    afternoon: `Forecast points to your cleanest outdoor window around ${bestWindow}. Combine errands into one low-emission trip and air out rooms briefly if outdoor AQI dips below 120.`,
-    evening:
-      aqi > 130
-        ? `Evening cooling pulls smog back down. Close windows before dusk, turn on kitchen exhaust 5 minutes before cooking, and ${hasSeniors ? "keep elders' and children's bedrooms closed with clean airflow" : "set bedroom air care ready before bedtime"}.`
-        : `Run kitchen exhaust while preparing dinner and keep sleeping areas calm, dust-free, and comfortable for tonight.`,
+    morning: aqi === undefined ? unavailable[language] : aqi > householdLimit ? outdoorPlan[language] : commute[language],
+    afternoon: forecast && forecast.aqi <= householdLimit ? forecastNote[language] : unavailable[language],
+    evening: evening[language],
   };
 }
 

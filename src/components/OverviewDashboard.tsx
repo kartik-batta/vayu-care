@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ArrowRight, Check, Plus, RefreshCw, Trash2, Wind } from "lucide-react";
 import type { AirQualityData, ChecklistItem, FamilyProfile, LanguageCode, NavSection } from "../types";
 import type { TranslationPack } from "../i18n/translations";
-import { formatHourLabel, formatTimeRange, getAqiDescriptor, getRoutineSnapshot } from "../lib/aqi";
+import { formatForecastDateTime, formatHourLabel, getAqiDescriptor, getLowerExposureHour, getRoutineSnapshot } from "../lib/aqi";
 import { AirTrendChart } from "./AirTrendChart";
-import { AirHistoryChart } from "./AirHistoryChart";
+import HERO_IMAGE from "../assets/images/hero_calm_sanctuary_1795286216025.webp";
 
-const HERO_IMAGE = "/src/assets/images/hero_calm_sanctuary_1795286216025.jpg";
+const AirHistoryChart = lazy(() =>
+  import("./AirHistoryChart").then(({ AirHistoryChart }) => ({ default: AirHistoryChart }))
+);
 
 interface OverviewDashboardProps {
   airQuality: AirQualityData | null;
@@ -43,6 +45,9 @@ export function OverviewDashboard({
 
   const aqi = airQuality?.current.aqi ?? 0;
   const descriptor = getAqiDescriptor(aqi);
+  const lowerExposureHour = getLowerExposureHour(airQuality);
+  const improvingSoon = airQuality?.forecast.improvingSoon &&
+    airQuality.forecast.hourly.slice(1, 7).some((hour) => hour === lowerExposureHour);
   const routine = getRoutineSnapshot(airQuality, profile, language);
   const completedCount = checklist.filter((item) => item.completed).length;
 
@@ -60,13 +65,13 @@ export function OverviewDashboard({
   if (error && !airQuality) {
     return (
       <div className="vc-surface p-8 text-center space-y-4">
-        <p className="text-base font-medium text-[var(--vc-ink)]">{error}</p>
+        <p role="alert" className="text-base font-medium text-[var(--vc-ink)]">{error}</p>
         <button
           onClick={onRefresh}
           className="vc-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap"
         >
           <RefreshCw className="w-4 h-4" />
-          Retry live readings
+          Retry air quality estimates
         </button>
       </div>
     );
@@ -77,14 +82,13 @@ export function OverviewDashboard({
       {/* Overview Sub-View Segmented Tabs: Today vs 7-Day History */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          role="tablist"
+          role="group"
           aria-label="Overview sections"
           className="inline-flex items-center p-1 rounded-xl bg-[var(--vc-surface-subtle)] border border-[var(--vc-border)]"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={overviewTab === "today"}
+            aria-pressed={overviewTab === "today"}
             onClick={() => setOverviewTab("today")}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
               overviewTab === "today"
@@ -96,8 +100,7 @@ export function OverviewDashboard({
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={overviewTab === "history"}
+            aria-pressed={overviewTab === "history"}
             onClick={() => setOverviewTab("history")}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 min-h-[38px] ${
               overviewTab === "history"
@@ -118,17 +121,19 @@ export function OverviewDashboard({
       </div>
 
       {overviewTab === "history" ? (
-        <AirHistoryChart
-          airQuality={airQuality}
-          loading={loading}
-          onRefresh={onRefresh}
-          language={language}
-          t={t}
-        />
+        <Suspense fallback={<p role="status" className="vc-surface p-6">{t.utility.loading}</p>}>
+          <AirHistoryChart
+            airQuality={airQuality}
+            loading={loading}
+            onRefresh={onRefresh}
+            language={language}
+            t={t}
+          />
+        </Suspense>
       ) : (
         <>
       {/* Calm, Supportive Alert Banner when Smog is Unhealthy or Improving */}
-      {airQuality && (airQuality.current.aqi > 150 || airQuality.forecast.improvingSoon) && (
+      {airQuality && (airQuality.current.aqi > 150 || improvingSoon) && (
         <div
           className={`rounded-2xl border px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             airQuality.current.aqi > 150 ? descriptor.softBg : "bg-emerald-50/80 border-emerald-200/80"
@@ -141,7 +146,7 @@ export function OverviewDashboard({
             <p className="text-sm text-[var(--vc-ink-muted)] leading-relaxed">
               {airQuality.current.aqi > 150
                 ? descriptor.nextStep[language]
-                : `${t.overview.safestWindow}: ${formatTimeRange(airQuality.forecast.bestWindowHour, 2)} (Forecast AQI ${airQuality.forecast.bestWindowAqi})`}
+                : `${t.overview.safestWindow}: ${formatForecastDateTime(lowerExposureHour?.time ?? "", language)} (${t.utility.forecastLabel} AQI ${lowerExposureHour?.aqi})`}
             </p>
           </div>
           <button
@@ -251,6 +256,10 @@ export function OverviewDashboard({
               {!heroImgFailed ? (
                 <img
                   src={HERO_IMAGE}
+                  width={1376}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
                   alt="Calm modern family living room with sealed windows and an air purifier during winter morning"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
@@ -267,13 +276,13 @@ export function OverviewDashboard({
                   <div>
                     <p className="text-xs text-white/75">{t.overview.safestWindow}</p>
                     <p className="text-lg font-semibold font-mono-tabular">
-                      {airQuality ? formatTimeRange(airQuality.forecast.bestWindowHour, 2) : "--"}
+                      {lowerExposureHour ? formatForecastDateTime(lowerExposureHour.time, language) : t.overview.noLowerExposureHour}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-white/75">{t.utility.forecastLabel}</p>
                     <p className="text-lg font-semibold font-mono-tabular">
-                      AQI {airQuality?.forecast.bestWindowAqi ?? "--"}
+                      AQI {lowerExposureHour?.aqi ?? "--"}
                     </p>
                   </div>
                 </div>
@@ -326,9 +335,9 @@ export function OverviewDashboard({
           <div className="pt-3 sm:pt-0 sm:pl-5">
             <p className="text-xs text-[var(--vc-ink-muted)]">{t.overview.peakSmog}</p>
             <p className="mt-1 text-xl font-semibold font-mono-tabular text-[var(--vc-ink)]">
-              {airQuality ? formatHourLabel(airQuality.forecast.peakHour) : "--"}
+              {airQuality?.forecast.hourly.length ? formatForecastDateTime(airQuality.forecast.peakHour, language) : "--"}
               <span className="ml-1.5 text-xs font-normal text-[var(--vc-ink-muted)]">
-                AQI {airQuality?.forecast.peakAqi ?? "--"}
+                AQI {airQuality?.forecast.hourly.length ? airQuality.forecast.peakAqi : "--"}
               </span>
             </p>
           </div>
@@ -371,7 +380,7 @@ export function OverviewDashboard({
 
         <AirTrendChart
           hourly={airQuality?.forecast.hourly || []}
-          bestWindowHour={airQuality?.forecast.bestWindowHour || ""}
+          bestWindowHour={lowerExposureHour?.time ?? ""}
           language={language}
         />
       </section>
@@ -450,7 +459,8 @@ export function OverviewDashboard({
                 <button
                   type="button"
                   onClick={() => onToggleTask(item.id)}
-                  aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
+                  aria-label={`Complete task: ${item.title}`}
+                  aria-pressed={item.completed}
                   className={`mt-0.5 w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                     item.completed
                       ? "bg-[var(--vc-accent)] border-[var(--vc-accent)] text-white"
@@ -475,7 +485,7 @@ export function OverviewDashboard({
                 <button
                   type="button"
                   onClick={() => onDeleteTask(item.id)}
-                  aria-label="Remove task"
+                  aria-label={`Remove task: ${item.title}`}
                   className="p-1.5 text-[var(--vc-ink-muted)] hover:text-red-700 opacity-60 group-hover:opacity-100 transition-opacity"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -489,6 +499,7 @@ export function OverviewDashboard({
               type="text"
               value={newTaskText}
               onChange={(e) => setNewTaskText(e.target.value)}
+              aria-label={t.overview.addTaskPlaceholder}
               placeholder={t.overview.addTaskPlaceholder}
               className="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl border border-[var(--vc-border)] bg-[var(--vc-bg)] text-[var(--vc-ink)] placeholder:text-[var(--vc-ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--vc-accent)]/30"
             />

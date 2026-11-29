@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Check, Loader2, Plus, Sparkles } from "lucide-react";
 import type { AirQualityData, ChecklistItem, FamilyProfile, GeneratedPlan, LanguageCode, PlanType } from "../types";
 import type { TranslationPack } from "../i18n/translations";
-import { formatTimeRange } from "../lib/aqi";
-
-const COMMUTE_IMAGE = "/src/assets/images/family_morning_walk_1795286216811.jpg";
+import { formatForecastDateTime, getLowerExposureHour } from "../lib/aqi";
+import COMMUTE_IMAGE from "../assets/images/family_morning_walk_1795286216811.webp";
 
 interface RoutinesPlannerProps {
   airQuality: AirQualityData | null;
@@ -32,8 +31,8 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
   const [imgFailed, setImgFailed] = useState(false);
 
   const activePlan = generatedPlans[selectedPlanType];
-  const currentAqi = airQuality?.current.aqi ?? 160;
-  const bestWindow = airQuality ? formatTimeRange(airQuality.forecast.bestWindowHour, 2) : "1 PM – 3 PM";
+  const currentAqi = airQuality?.current.aqi;
+  const lowerExposureHour = getLowerExposureHour(airQuality);
 
   const handleGeneratePlan = async (planType: PlanType = selectedPlanType) => {
     setLoading(true);
@@ -88,7 +87,7 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
             <div className="space-y-3">
               <p className="text-xs text-[var(--vc-ink-muted)]">
                 {t.utility.aiGuidanceLabel} · {airQuality?.location.name || "Your City"} · AQI{" "}
-                <span className="font-mono-tabular font-medium text-[var(--vc-ink)]">{currentAqi}</span>
+                <span className="font-mono-tabular font-medium text-[var(--vc-ink)]">{currentAqi ?? "--"}</span>
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-[var(--vc-ink)] text-balance">
                 {t.routines.title}
@@ -107,6 +106,7 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
                   <button
                     key={planId}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setSelectedPlanType(planId)}
                     className={`text-left p-3.5 rounded-xl border transition-all min-h-[64px] ${
                       isActive
@@ -132,7 +132,9 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
                 <span>{loading ? t.routines.generating : t.routines.generateBtn}</span>
               </button>
               <span className="text-xs text-[var(--vc-ink-muted)]">
-                {t.overview.safestWindow}: <strong className="font-mono-tabular text-[var(--vc-ink)]">{bestWindow}</strong>
+                {lowerExposureHour ? (
+                  <>{t.overview.safestWindow}: <strong className="font-mono-tabular text-[var(--vc-ink)]">{formatForecastDateTime(lowerExposureHour.time, language)}</strong></>
+                ) : t.overview.noLowerExposureHour}
               </span>
             </div>
           </div>
@@ -141,6 +143,10 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
             {!imgFailed ? (
               <img
                 src={COMMUTE_IMAGE}
+                width={1200}
+                height={896}
+                loading="lazy"
+                decoding="async"
                 alt="Parent and child walking along a quiet tree-lined neighborhood street in winter morning light wearing fitted masks"
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
@@ -167,7 +173,7 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
       </section>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
           {error}
         </div>
       )}
@@ -280,10 +286,9 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
             </h2>
             <ul className="divide-y divide-[var(--vc-border)] text-sm">
               <li className="py-3 first:pt-0">
-                <p className="font-medium text-[var(--vc-ink)]">Bundle errands into one midday trip</p>
+                <p className="font-medium text-[var(--vc-ink)]">Bundle essential errands into one trip</p>
                 <p className="text-[var(--vc-ink-muted)] mt-0.5">
-                  Cold engine starts emit disproportionately more particles. Combining grocery, pharmacy, and school pickups around{" "}
-                  <span className="font-mono-tabular text-[var(--vc-ink)]">{bestWindow}</span> reduces both personal exposure and neighborhood exhaust.
+                  Combining grocery, pharmacy, and school pickups can reduce the number of cold engine starts. Check air quality and local advisories before leaving.
                 </p>
               </li>
               <li className="py-3">
@@ -308,7 +313,7 @@ export function RoutinesPlanner({ airQuality, profile, language, t, onAddTask }:
             <ul className="divide-y divide-[var(--vc-border)] text-sm">
               <li className="py-3 first:pt-0">
                 <p className="font-medium text-[var(--vc-ink)]">
-                  When outdoor AQI exceeds 150 (currently <span className="font-mono-tabular">{currentAqi}</span>)
+                  When outdoor U.S. AQI exceeds 150{currentAqi !== undefined && (<> (currently <span className="font-mono-tabular">{currentAqi}</span>)</>)}
                 </p>
                 <p className="text-[var(--vc-ink-muted)] mt-0.5">
                   Deep aerobic breathing pulls 5–10× more fine PM2.5 deeper into lungs. Swap morning runs for a 20-minute indoor mobility flow, yoga, stair climbing, or resistance bands.

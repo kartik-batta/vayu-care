@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { HourlyPoint, LanguageCode } from "../types";
-import { formatHourLabel, getAqiDescriptor } from "../lib/aqi";
+import { formatForecastDateTime, formatHourLabel, getAqiDescriptor } from "../lib/aqi";
 
 interface AirTrendChartProps {
   hourly: HourlyPoint[];
@@ -41,15 +41,21 @@ export function AirTrendChart({ hourly, bestWindowHour, language }: AirTrendChar
   const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
 
   const bestIdx = hourly.findIndex((h) => h.time === bestWindowHour);
-  const active = points[Math.min(selectedIndex, points.length - 1)];
+  const activeIndex = Math.min(selectedIndex, points.length - 1);
+  const active = points[activeIndex];
   const activeDesc = getAqiDescriptor(active.aqi);
+  const chartLabel = {
+    en: "24-hour AQI forecast chart",
+    hi: "24 घंटे का AQI पूर्वानुमान चार्ट",
+    pa: "24 ਘੰਟਿਆਂ ਦਾ AQI ਪੂਰਵ ਅਨੁਮਾਨ ਚਾਰਟ",
+  }[language];
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
           <span className="font-mono-tabular font-semibold text-[var(--vc-ink)]">
-            {formatHourLabel(active.time)}
+            {formatForecastDateTime(active.time, language)}
           </span>
           <span className="text-[var(--vc-ink-muted)]" aria-hidden="true">·</span>
           <span className={`font-semibold ${activeDesc.textClass}`}>
@@ -64,21 +70,28 @@ export function AirTrendChart({ hourly, bestWindowHour, language }: AirTrendChar
             <span className="font-mono-tabular text-[var(--vc-ink)]">{Math.round(active.tempC)}°C</span> / {Math.round(active.windKmh)} km/h
           </span>
         </div>
-        <span className="text-xs text-[var(--vc-ink-muted)]">
-          {language === "hi"
-            ? "किसी भी घंटे पर टैप करें"
-            : language === "pa"
-              ? "ਕਿਸੇ ਵੀ ਘੰਟੇ ਤੇ ਟੈਪ ਕਰੋ"
-              : "Hover or tap any hour"}
-        </span>
+        <label className="flex max-w-full flex-wrap items-center gap-2 text-xs font-medium text-[var(--vc-ink-muted)]">
+          {{ en: "Forecast hour", hi: "पूर्वानुमान का समय", pa: "ਪੂਰਵ ਅਨੁਮਾਨ ਦਾ ਸਮਾਂ" }[language]}
+          <select
+            value={activeIndex}
+            onChange={(event) => setSelectedIndex(Number(event.target.value))}
+            className="min-h-9 max-w-full rounded-lg border border-[var(--vc-border)] bg-[var(--vc-surface)] px-2 text-[var(--vc-ink)]"
+          >
+            {hourly.map((point, index) => (
+              <option key={point.time} value={index}>
+                {formatHourLabel(point.time)} · AQI {point.aqi} · PM2.5 {point.pm25} µg/m³
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      <div className="w-full overflow-x-auto" role="region" aria-label={chartLabel} tabIndex={0}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[520px] h-auto select-none"
           role="img"
-          aria-label="24-hour Air Quality Index forecast chart"
+          aria-label={chartLabel}
         >
           <defs>
             <linearGradient id="aqiAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -116,19 +129,6 @@ export function AirTrendChart({ hourly, bestWindowHour, language }: AirTrendChar
             );
           })}
 
-          {/* Highlight safest 2-hour window */}
-          {bestIdx >= 0 && (
-            <rect
-              x={Math.max(padX, points[bestIdx].x - 18)}
-              y={padTop}
-              width={Math.min(width - padX - Math.max(padX, points[bestIdx].x - 18), 64)}
-              height={plotH}
-              rx={8}
-              fill="#15803d"
-              fillOpacity="0.11"
-            />
-          )}
-
           {/* Area & trend curve */}
           <path d={areaPath} fill="url(#aqiAreaGrad)" />
           <path
@@ -142,7 +142,7 @@ export function AirTrendChart({ hourly, bestWindowHour, language }: AirTrendChar
 
           {/* Interactive hit points & hour labels */}
           {points.map((p, idx) => {
-            const isSelected = idx === selectedIndex;
+            const isSelected = idx === activeIndex;
             const isBest = idx === bestIdx;
             const showTick = idx % 3 === 0 || idx === points.length - 1;
             const desc = getAqiDescriptor(p.aqi);
